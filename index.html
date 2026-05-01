@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en" class="dark" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verified Beneficiary System — v4.0 Ocean</title>
+    
+    <!-- Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@700&family=Noto+Nastaliq+Urdu:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS with Plugins -->
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "var(--primary)",
+                        "accent": "var(--accent)",
+                        "background-dark": "var(--bg-color)",
+                    },
+                    fontFamily: {
+                        "display": ["Inter", "sans-serif"],
+                        "header": ["Playfair Display", "serif"],
+                        "data": ["DM Sans", "sans-serif"],
+                        "urdu": ["Noto Nastaliq Urdu", "serif"]
+                    },
+                },
+            },
+        }
+    </script>
+
+    <link rel="stylesheet" href="styles.css">
+    
+    <!-- CSS Fix for Section Stacking -->
+    <style>
+        .page-section { display: none !important; }
+        .page-section.active { display: block !important; }
+        .hidden { display: none !important; }
+    </style>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+<body class="bg-background-dark text-slate-100 font-display selection:bg-primary/30 app-gradient min-h-screen transition-colors duration-500">
+
+    <!-- Navbar -->
+    <nav class="fixed top-0 inset-x-0 z-[100] glass-nav px-6 py-3 flex items-center justify-between">
+        <div class="flex items-center gap-3 text-primary group cursor-pointer" onclick="showSection('home-section')">
+            <span class="material-symbols-outlined text-3xl group-hover:scale-110 transition-transform">verified_user</span>
+            <span class="text-slate-100 text-lg font-bold tracking-tight font-header">VBS <span class="text-primary">Global</span></span>
+        </div>
+
+        <div class="hidden md:flex items-center gap-1" id="main-nav-links">
+            <a onclick="showSection('home-section')" data-i18n="nav_home" class="px-4 py-2 rounded-lg text-sm font-medium text-slate-400 hover:text-primary hover:bg-primary/10 transition-colors cursor-pointer">Home</a>
+            <a onclick="showSection('apply-section')" data-i18n="nav_apply" class="px-4 py-2 rounded-lg text-sm font-medium text-slate-400 hover:text-primary hover:bg-primary/10 transition-colors cursor-pointer">Apply</a>
+            <a onclick="showSection('beneficiary-login-section')" data-i18n="nav_beneficiary_login" class="px-4 py-2 rounded-lg text-sm font-medium text-slate-400 hover:text-primary hover:bg-primary/10 transition-colors cursor-pointer">Beneficiary Login</a>
+            <a onclick="showSection('track-section')" data-i18n="nav_track" class="px-4 py-2 rounded-lg text-sm font-medium text-slate-400 hover:text-primary hover:bg-primary/10 transition-colors cursor-pointer">Track</a>
+            <a onclick="showSection('admin-login-section')" data-i18n="nav_admin" class="px-4 py-2 rounded-lg text-sm font-medium text-slate-400 hover:text-primary hover:bg-primary/10 transition-colors cursor-pointer">Admin</a>
+            <a id="myProfileLink" style="display:none" onclick="showSection('profile-section')" data-i18n="nav_my_profile" class="px-4 py-2 rounded-lg text-sm font-medium text-slate-400 hover:text-primary hover:bg-primary/10 transition-colors cursor-pointer">My Profile</a>
+        </div>
+
+        <div class="flex items-center gap-3">
+            <div class="flex bg-white/5 rounded-lg p-1 border border-white/10">
+                <button onclick="toggleLanguage()" class="px-3 py-1 text-xs font-bold rounded-md bg-primary text-white shadow-lg" id="langBtn">اردو</button>
+            </div>
+
+            <div class="relative">
+                <button onclick="toggleThemePicker()" class="p-2 rounded-full hover:bg-white/5 text-slate-400 transition-colors" id="themePickerBtn">
+                    <span class="material-symbols-outlined">palette</span>
+                </button>
+                <div id="themePickerDropdown" class="theme-picker-dropdown">
+                    <div class="theme-swatch active" style="background-color: #138fe7;" onclick="setTheme('ocean')"></div>
+                    <div class="theme-swatch" style="background-color: #10b981;" onclick="setTheme('emerald')"></div>
+                    <div class="theme-swatch" style="background-color: #8b5cf6;" onclick="setTheme('violet')"></div>
+                    <div class="theme-swatch" style="background-color: #f43f5e;" onclick="setTheme('rose')"></div>
+                    <div class="theme-swatch" style="background-color: #f59e0b;" onclick="setTheme('amber')"></div>
+                </div>
+            </div>
+
+            <div class="w-8 h-8 rounded-full bg-primary/20 border border-primary/30 flex items-center justify-center overflow-hidden cursor-pointer" onclick="showSection('profile-section')">
+                <span class="material-symbols-outlined text-primary text-xl">account_circle</span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Home Section -->
+    <section id="home-section" class="page-section active">
+        <div class="max-w-7xl mx-auto px-6 pt-12 lg:pt-24 flex flex-col items-center text-center">
+            <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-bold uppercase tracking-widest mb-8 animate-fade-in">
+                <span class="material-symbols-outlined text-sm">auto_awesome</span>
+                <span>The Future of Aid Verification</span>
+            </div>
+            
+            <h1 class="text-5xl lg:text-7xl font-header font-bold text-slate-100 tracking-tight leading-tight mb-6" data-i18n="hero_title">
+                Verified Help For <br> <span class="text-primary neon-glow">Verified Needs.</span>
+            </h1>
+            
+            <p class="text-slate-400 text-lg lg:text-xl max-w-2xl mx-auto mb-10 font-data" data-i18n="hero_subtitle">
+                Ensuring transparency, trust, and proper verification in every contribution to those in need.
+            </p>
+            
+            <div class="flex flex-wrap items-center justify-center gap-4 mb-12">
+                <button onclick="showSection('apply-section')" class="btn-primary-v4">
+                    <span data-i18n="btn_apply_now">Apply Now</span>
+                    <span class="material-symbols-outlined">arrow_forward</span>
+                </button>
+                <button onclick="showSection('track-section')" class="btn-secondary-v4" data-i18n="btn_track">
+                    Track Application
+                </button>
+            </div>
+
+            <!-- Admin Portal Link -->
+            <button onclick="showSection('admin-login-section')" class="flex items-center gap-2 px-4 py-2 rounded-lg border border-white/10 text-slate-500 hover:text-primary hover:border-primary/30 transition-all text-sm font-medium mb-12">
+                <span class="material-symbols-outlined text-lg">admin_panel_settings</span>
+                <span data-i18n="nav_admin">Admin Portal</span>
+            </button>
+
+            <!-- Stats Grid -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-6 w-full max-w-5xl mb-24">
+                <div class="glass-card p-6 rounded-2xl flex flex-col items-center gap-2">
+                    <span class="text-primary text-4xl font-bold font-header">50K+</span>
+                    <span class="text-xs text-slate-500 uppercase tracking-widest font-bold" data-i18n="stat_total">Applications</span>
+                </div>
+                <div class="glass-card p-6 rounded-2xl flex flex-col items-center gap-2">
+                    <span class="text-primary text-4xl font-bold font-header">12M</span>
+                    <span class="text-xs text-slate-500 uppercase tracking-widest font-bold">Funds Distributed</span>
+                </div>
+                <div class="glass-card p-6 rounded-2xl flex flex-col items-center gap-2">
+                    <span class="text-primary text-4xl font-bold font-header">99%</span>
+                    <span class="text-xs text-slate-500 uppercase tracking-widest font-bold">Success Rate</span>
+                </div>
+                <div class="glass-card p-6 rounded-2xl flex flex-col items-center gap-2">
+                    <span class="text-primary text-4xl font-bold font-header">24/7</span>
+                    <span class="text-xs text-slate-500 uppercase tracking-widest font-bold">Support</span>
+                </div>
+            </div>
+
+            <!-- Features -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 w-full">
+                <div class="glass-card p-8 rounded-2xl text-left hover:bg-white/10 transition-colors group">
+                    <div class="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center text-primary mb-6 group-hover:scale-110 transition-transform">
+                        <span class="material-symbols-outlined text-3xl">query_stats</span>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-100 mb-3">Real-time Tracking</h3>
+                    <p class="text-slate-400 text-sm font-data">Monitor your application status instantly with your unique tracking ID.</p>
+                </div>
+                <div class="glass-card p-8 rounded-2xl text-left hover:bg-white/10 transition-colors group">
+                    <div class="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center text-primary mb-6 group-hover:scale-110 transition-transform">
+                        <span class="material-symbols-outlined text-3xl">verified_user</span>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-100 mb-3">Transparent Review</h3>
+                    <p class="text-slate-400 text-sm font-data">Systematic verification process ensures aid reaches those who need it most.</p>
+                </div>
+                <div class="glass-card p-8 rounded-2xl text-left hover:bg-white/10 transition-colors group">
+                    <div class="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center text-primary mb-6 group-hover:scale-110 transition-transform">
+                        <span class="material-symbols-outlined text-3xl">security</span>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-100 mb-3">Secure Identity</h3>
+                    <p class="text-slate-400 text-sm font-data">Your personal documents are encrypted and handled with the highest security.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Registration Section -->
+    <section id="apply-section" class="page-section">
+        <div class="max-w-4xl mx-auto px-6">
+            <button onclick="showSection('home-section')" class="flex items-center gap-2 text-slate-400 hover:text-primary transition-colors mb-6 group">
+                <span class="material-symbols-outlined text-sm group-hover:-translate-x-1 transition-transform">arrow_back</span>
+                <span data-i18n="btn_back_home">Back to Home</span>
+            </button>
+            <div class="glass-card rounded-2xl p-8 lg:p-12 relative overflow-hidden">
+                <div class="absolute top-0 right-0 w-64 h-64 bg-primary/10 rounded-full blur-3xl -mr-32 -mt-32"></div>
+                <div class="relative z-10">
+                    <div class="mb-10">
+                        <h2 class="text-3xl font-header font-bold text-slate-100 mb-2" data-i18n="form_title">Beneficiary Registration</h2>
+                        <p class="text-slate-400 font-data" data-i18n="form_subtitle">Join our verified network to receive targeted aid and support.</p>
+                    </div>
+                    <form id="beneficiaryForm" class="space-y-6">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div class="space-y-2">
+                                <label class="text-sm font-semibold text-slate-300" data-i18n="label_fullname">Full Name *</label>
+                                <input type="text" id="full_name" required class="w-full bg-white/5 border-white/10 rounded-xl px-4 py-3 text-slate-100 outline-none focus:border-primary/50" placeholder="John Doe">
+                            </div>
+                            <div class="space-y-2">
+                                <label class="text-sm font-semibold text-slate-300" data-i18n="label_cnic">CNIC Number *</label>
+                                <input type="text" id="cnic" required class="w-full bg-white/5 border-white/10 rounded-xl px-4 py-3 text-slate-100 outline-none focus:border-primary/50" placeholder="42101-1234567-1">
+                                <p class="text-[10px] text-slate-500">Format: 42101-1234567-1</p>
+                            </div>
+                            <div class="space-y-2">
+                                <label class="text-sm font-semibold text-slate-300" data-i18n="label_email">Email Address *</label>
+                                <input type="email" id="email" required class="w-full bg-white/5 border-white/10 rounded-xl px-4 py-3 text-slate-100 outline-none focus:border-primary/50" placeholder="john@example.com">
+                            </div>
+                            <div class="space-y-2">
+                                <label class="text-sm font-semibold text-slate-300" data-i18n="label_phone">Phone Number *</label>
+                                <input type="tel" id="phone" required class="w-full bg-white/5 border-white/10 rounded-xl px-4 py-3 text-slate-100 outline-none focus:border-primary/50" placeholder="+923001234567">
+                                <p class="text-[10px] text-slate-500">Format: +923001234567</p>
+                            </div>
+                            <div class="space-y-2">
+                                <label class="text-sm font-semibold text-slate-300" data-i18n="label_salary">Monthly Salary (PKR) *</label>
+                                <input type="number" id="income" required class="w-full bg-white/5 border-white/10 rounded-xl px-4 py-3 text-slate-100 outline-none focus:border-primary/50">
+                            </div>
+                            <div class="space-y-2">
+                                <label class="text-sm font-semibold text-slate-300" data-i18n="label_dependents">Number of Dependents *</label>
+                                <input type="number" id="dependents" required class="w-full bg-white/5 border-white/10 rounded-xl px-4 py-3 text-slate-100 outline-none focus:border-primary/50">
+                            </div>
+                        </div>
+                        <div class="space-y-2">
+                            <label class="text-sm font-semibold text-slate-300" data-i18n="label_password">Secure Password *</label>
+                            <input type="password" id="passwordReg" required class="w-full bg-white/5 border-white/10 rounded-xl px-4 py-3 text-slate-100 outline-none focus:border-primary/50">
+                        </div>
+                        <div class="space-y-2">
+                            <label class="text-sm font-semibold text-slate-300" data-i18n="label_address">Residential Address *</label>
+                            <textarea id="address" required rows="3" class="w-full bg-white/5 border-white/10 rounded-xl px-4 py-3 text-slate-100 outline-none resize-none focus:border-primary/50"></textarea>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div class="space-y-2">
+                                <label class="text-sm font-semibold text-slate-300" data-i18n="label_category">Category of Need *</label>
+                                <select id="category_id" required class="w-full bg-slate-900 border-white/10 rounded-xl px-4 py-3 text-slate-100 outline-none focus:border-primary/50">
+                                    <option value="">Select a category...</option>
+                                </select>
+                            </div>
+                            <div class="space-y-2">
+                                <label class="text-sm font-semibold text-slate-300" data-i18n="label_reason">Primary Reason</label>
+                                <input type="text" id="reason" class="w-full bg-white/5 border-white/10 rounded-xl px-4 py-3 text-slate-100 outline-none focus:border-primary/50">
+                            </div>
+                        </div>
+                        <div class="space-y-2">
+                            <label class="text-sm font-semibold text-slate-300" data-i18n="label_documents">Supporting Documents *</label>
+                            <div id="dragDropArea" class="relative group cursor-pointer border-2 border-dashed border-white/10 hover:border-primary/50 bg-white/5 rounded-2xl p-10 text-center transition-all">
+                                <input type="file" id="documentUpload" multiple accept="image/*,.pdf" class="absolute inset-0 opacity-0 cursor-pointer z-20">
+                                <div class="relative z-10 flex flex-col items-center gap-3">
+                                    <span class="material-symbols-outlined text-primary text-5xl group-hover:scale-110 transition-transform">cloud_upload</span>
+                                    <p class="font-bold text-slate-200" data-i18n="drag_drop_text">Drag & drop files here or click to browse</p>
+                                    <p class="text-xs text-slate-500 font-data">JPG, PNG, PDF (Max 10MB each)</p>
+                                </div>
+                            </div>
+                            <div id="documentPreview" class="flex flex-wrap gap-3 mt-4"></div>
+                        </div>
+                        <div class="pt-6 flex flex-col sm:flex-row gap-4">
+                            <button type="submit" class="flex-1 btn-primary-v4 group">
+                                <span data-i18n="btn_submit">Submit Application</span>
+                                <span class="material-symbols-outlined group-hover:translate-x-1 transition-transform">send</span>
+                            </button>
+                            <button type="button" onclick="showSection('home-section')" class="btn-secondary-v4" data-i18n="btn_back">Cancel</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Beneficiary Login Section -->
+    <section id="beneficiary-login-section" class="page-section">
+        <div class="max-w-md mx-auto px-6">
+            <button onclick="showSection('home-section')" class="flex items-center gap-2 text-slate-400 hover:text-primary transition-colors mb-6 group">
+                <span class="material-symbols-outlined text-sm group-hover:-translate-x-1 transition-transform">arrow_back</span>
+                <span data-i18n="btn_back_home">Back to Home</span>
+            </button>
+            <div class="glass-card rounded-2xl p-8 lg:p-10 text-center relative overflow-hidden">
+                <div class="absolute -top-10 -left-10 w-32 h-32 bg-primary/10 rounded-full blur-2xl"></div>
+                <div class="relative z-10">
+                    <div class="w-16 h-16 bg-primary/20 rounded-2xl flex items-center justify-center text-primary mx-auto mb-6">
+                        <span class="material-symbols-outlined text-3xl">account_circle</span>
+                    </div>
+                    <h2 class="text-2xl font-header font-bold text-slate-100 mb-2" data-i18n="beneficiary_login_title">Beneficiary Login</h2>
+                    <form id="beneficiaryLoginForm" class="space-y-5 text-left mt-8">
+                        <div class="space-y-2">
+                            <label class="text-xs font-bold text-slate-500 uppercase tracking-widest" data-i18n="label_email">Email Address</label>
+                            <input type="email" id="beneficiaryEmail" required class="w-full bg-white/5 border-white/10 rounded-xl px-4 py-3 text-slate-100 outline-none focus:border-primary/50">
+                        </div>
+                        <div class="space-y-2">
+                            <label class="text-xs font-bold text-slate-500 uppercase tracking-widest" data-i18n="label_password">Password</label>
+                            <input type="password" id="beneficiaryPassword" required class="w-full bg-white/5 border-white/10 rounded-xl px-4 py-3 text-slate-100 outline-none focus:border-primary/50">
+                        </div>
+                        <button type="submit" class="w-full btn-primary-v4">
+                            <span data-i18n="btn_login">Login</span>
+                        </button>
+                        <div class="text-center mt-4">
+                            <a href="javascript:void(0)" onclick="showSection('forgot-password-section')" class="text-primary text-sm hover:underline" data-i18n="btn_forgot_password">Forgot Password?</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Forgot Password Section -->
+    <section id="forgot-password-section" class="page-section">
+        <div class="max-w-md mx-auto px-6">
+            <button onclick="showSection('beneficiary-login-section')" class="flex items-center gap-2 text-slate-400 hover:text-primary transition-colors mb-6 group">
+                <span class="material-symbols-outlined text-sm group-hover:-translate-x-1 transition-transform">arrow_back</span>
+                <span data-i18n="btn_back">Back to Login</span>
+            </button>
+            <div class="glass-card rounded-2xl p-8 lg:p-10 text-center">
+                <h2 class="text-2xl font-header font-bold text-slate-100 mb-6" data-i18n="forgot_password_title">Forgot Password</h2>
+                <form onsubmit="event.preventDefault(); forgotPassword();" class="space-y-5 text-left">
+                    <div class="space-y-2">
+                        <label class="text-xs font-bold text-slate-500 uppercase tracking-widest" data-i18n="label_email">Email Address</label>
+                        <input type="email" id="forgotEmail" required class="w-full bg-white/5 border-white/10 rounded-xl px-4 py-3 text-slate-100 outline-none focus:border-primary/50">
+                    </div>
+                    <button type="submit" class="w-full btn-primary-v4">Reset Password</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Reset Password Section -->
+    <section id="reset-password-section" class="page-section">
+        <div class="max-w-md mx-auto px-6">
+            <div class="glass-card rounded-2xl p-8 lg:p-10 text-center">
+                <h2 class="text-2xl font-header font-bold text-slate-100 mb-6" data-i18n="reset_password_title">Reset Password</h2>
+                <form onsubmit="event.preventDefault(); submitResetPassword();" class="space-y-5 text-left">
+                    <input type="hidden" id="resetToken">
+                    <div class="space-y-2">
+                        <label class="text-xs font-bold text-slate-500 uppercase tracking-widest" data-i18n="label_new_password">New Password</label>
+                        <input type="password" id="resetNewPassword" required class="w-full bg-white/5 border-white/10 rounded-xl px-4 py-3 text-slate-100 outline-none focus:border-primary/50">
+                    </div>
+                    <div class="space-y-2">
+                        <label class="text-xs font-bold text-slate-500 uppercase tracking-widest" data-i18n="label_confirm_password">Confirm New Password</label>
+                        <input type="password" id="resetConfirmPassword" required class="w-full bg-white/5 border-white/10 rounded-xl px-4 py-3 text-slate-100 outline-none focus:border-primary/50">
+                    </div>
+                    <button type="submit" class="w-full btn-primary-v4">Save Password</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Tracking Section -->
+    <section id="track-section" class="page-section">
+        <div class="max-w-4xl mx-auto px-6">
+            <button onclick="showSection('home-section')" class="flex items-center gap-2 text-slate-400 hover:text-primary transition-colors mb-6 group">
+                <span class="material-symbols-outlined text-sm group-hover:-translate-x-1 transition-transform">arrow_back</span>
+                <span data-i18n="btn_back_home">Back to Home</span>
+            </button>
+            <div class="flex flex-col items-center">
+                <div class="glass-card rounded-2xl p-8 lg:p-12 w-full max-w-2xl mb-8 relative overflow-hidden text-center">
+                    <div class="w-16 h-16 bg-primary/20 rounded-2xl flex items-center justify-center text-primary mx-auto mb-6">
+                        <span class="material-symbols-outlined text-3xl">query_stats</span>
+                    </div>
+                    <h2 class="text-3xl font-header font-bold text-slate-100 mb-2" data-i18n="track_title">Track Application</h2>
+                    <form id="trackingForm" class="flex flex-col sm:flex-row gap-4 max-w-lg mx-auto mt-8">
+                        <div class="flex-1 relative">
+                            <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-slate-500">search</span>
+                            <input type="text" id="trackingId" placeholder="BEN-123456" required class="w-full pl-12 pr-4 py-4 bg-white/5 border-white/10 rounded-xl text-slate-100 outline-none focus:border-primary/50">
+                        </div>
+                        <button type="submit" class="btn-primary-v4">
+                            <span data-i18n="btn_track_submit">Track Now</span>
+                        </button>
+                    </form>
+                </div>
+                <div id="tracking-result" class="w-full max-w-3xl"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Admin Login Section -->
+    <section id="admin-login-section" class="page-section">
+        <div class="max-w-md mx-auto px-6">
+            <button onclick="showSection('home-section')" class="flex items-center gap-2 text-slate-400 hover:text-primary transition-colors mb-6 group">
+                <span class="material-symbols-outlined text-sm group-hover:-translate-x-1 transition-transform">arrow_back</span>
+                <span data-i18n="btn_back_home">Back to Home</span>
+            </button>
+            <div class="glass-card rounded-2xl p-8 lg:p-10 text-center relative overflow-hidden">
+                <div class="w-16 h-16 bg-white/5 rounded-2xl flex items-center justify-center text-primary mx-auto mb-6 border border-white/10">
+                    <span class="material-symbols-outlined text-3xl">verified_user</span>
+                </div>
+                <h2 class="text-2xl font-header font-bold text-slate-100 mb-2" data-i18n="admin_login_title">Admin Access</h2>
+                <form id="loginForm" class="space-y-5 text-left mt-8">
+                    <div class="space-y-2">
+                        <label class="text-xs font-bold text-slate-500 uppercase tracking-widest" data-i18n="label_username">Username</label>
+                        <input type="text" id="username" required class="w-full bg-white/5 border-white/10 rounded-xl px-4 py-3 text-slate-100 outline-none focus:border-primary/50">
+                    </div>
+                    <div class="space-y-2">
+                        <label class="text-xs font-bold text-slate-500 uppercase tracking-widest" data-i18n="label_password">Password</label>
+                        <input type="password" id="password" required class="w-full bg-white/5 border-white/10 rounded-xl px-4 py-3 text-slate-100 outline-none focus:border-primary/50">
+                    </div>
+                    <button type="submit" class="w-full btn-primary-v4">
+                        <span>Login to Dashboard</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Profile Section -->
+    <section id="profile-section" class="page-section">
+        <div class="max-w-7xl mx-auto px-6">
+            <button onclick="showSection('home-section')" class="flex items-center gap-2 text-slate-400 hover:text-primary transition-colors mb-6 group">
+                <span class="material-symbols-outlined text-sm group-hover:-translate-x-1 transition-transform">arrow_back</span>
+                <span data-i18n="btn_back_home">Back to Home</span>
+            </button>
+            <div class="flex items-center justify-between mb-8">
+                <h2 class="text-3xl font-header font-bold text-slate-100" data-i18n="nav_my_profile">My Profile</h2>
+                <button onclick="beneficiaryLogout()" class="px-6 py-2 rounded-xl bg-red-500/10 text-red-500 border border-red-500/20 font-bold text-sm" data-i18n="btn_logout">LOGOUT</button>
+            </div>
+            <div id="my-profile-content"></div>
+        </div>
+    </section>
+
+    <!-- Admin Dashboard Section -->
+    <section id="admin-dashboard-section" class="page-section">
+        <div class="max-w-7xl mx-auto px-6 pb-20">
+            <div class="flex flex-col md:flex-row md:items-center justify-between mb-10 gap-6">
+                <div>
+                    <h2 class="text-4xl font-header font-bold text-slate-100 mb-2" data-i18n="admin_dashboard_title">Admin Dashboard</h2>
+                    <span class="px-3 py-1 bg-primary/20 text-primary text-[10px] font-bold tracking-widest rounded-full border border-primary/30" id="adminRoleDisplay">SUPER ADMIN</span>
+                </div>
+                <div class="flex items-center gap-3">
+                    <button onclick="loadDashboard()" class="p-3 bg-white/5 border border-white/10 rounded-xl text-slate-400 hover:text-primary transition-all shadow-lg"><span class="material-symbols-outlined">refresh</span></button>
+                    <button onclick="logout()" class="px-6 py-3 bg-red-500/10 border border-red-500/20 text-red-500 font-bold rounded-xl shadow-lg" data-i18n="btn_logout">LOGOUT</button>
+                </div>
+            </div>
+
+            <!-- Dashboard Stats Grid -->
+            <div class="grid grid-cols-2 lg:grid-cols-6 gap-4 mb-10" id="statsGrid">
+                <div class="glass-card p-6 rounded-2xl border-l-4 border-l-primary">
+                    <p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1" data-i18n="stat_total">Total</p>
+                    <div class="text-3xl font-header font-bold text-slate-100" id="statTotal">--</div>
+                </div>
+                <div class="glass-card p-6 rounded-2xl border-l-4 border-l-yellow-500">
+                    <p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1" data-i18n="stat_pending">Pending</p>
+                    <div class="text-3xl font-header font-bold text-yellow-500" id="statPending">--</div>
+                </div>
+                <div class="glass-card p-6 rounded-2xl border-l-4 border-l-blue-400">
+                    <p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1" data-i18n="stat_under_review">Reviewing</p>
+                    <div class="text-3xl font-header font-bold text-blue-400" id="statReview">--</div>
+                </div>
+                <div class="glass-card p-6 rounded-2xl border-l-4 border-l-emerald-500">
+                    <p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1" data-i18n="stat_approved">Approved</p>
+                    <div class="text-3xl font-header font-bold text-emerald-500" id="statApproved">--</div>
+                </div>
+                <div class="glass-card p-6 rounded-2xl border-l-4 border-l-red-500">
+                    <p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1" data-i18n="stat_rejected">Rejected</p>
+                    <div class="text-3xl font-header font-bold text-red-500" id="statRejected">--</div>
+                </div>
+                <div class="glass-card p-6 rounded-2xl border-l-4 border-l-purple-500">
+                    <p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1" data-i18n="stat_high_risk">High Risk</p>
+                    <div class="text-3xl font-header font-bold text-purple-500" id="statHighRisk">--</div>
+                </div>
+            </div>
+
+            <!-- Charts Section -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-10">
+                <div class="glass-card p-8 rounded-2xl">
+                    <h3 class="text-lg font-bold text-slate-200 mb-6 flex items-center gap-2">
+                        <span class="material-symbols-outlined text-primary">analytics</span>
+                        <span data-i18n="chart_monthly">Trends</span>
+                    </h3>
+                    <div class="h-64"><canvas id="monthlyChart"></canvas></div>
+                </div>
+                <div class="glass-card p-8 rounded-2xl">
+                    <h3 class="text-lg font-bold text-slate-200 mb-6 flex items-center gap-2">
+                        <span class="material-symbols-outlined text-teal-400">pie_chart</span>
+                        <span data-i18n="chart_category">Categories</span>
+                    </h3>
+                    <div class="h-64"><canvas id="categoryChart"></canvas></div>
+                </div>
+            </div>
+
+            <!-- Table Section -->
+            <div class="glass-card rounded-2xl overflow-hidden">
+                <div class="p-6 border-b border-white/5 flex flex-wrap gap-4 items-center bg-white/2">
+                    <div class="flex-1 min-w-[300px] relative">
+                        <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-slate-500">search</span>
+                        <input type="text" id="searchInput" oninput="debounceSearch(this.value)" placeholder="Search..." class="w-full bg-slate-900/50 border border-white/10 rounded-xl pl-12 pr-4 py-3 text-slate-100 outline-none">
+                    </div>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left font-data">
+                        <thead>
+                            <tr class="bg-white/2 border-b border-white/5">
+                                <th class="px-6 py-4"><input type="checkbox" id="selectAll" onchange="toggleSelectAll()"></th>
+                                <th class="px-6 py-4 text-[10px] font-bold text-slate-500 uppercase tracking-widest" data-i18n="table_tracking_id">Tracking ID</th>
+                                <th class="px-6 py-4 text-[10px] font-bold text-slate-500 uppercase tracking-widest" data-i18n="table_name">Name</th>
+                                <th class="px-6 py-4 text-[10px] font-bold text-slate-500 uppercase tracking-widest text-center" data-i18n="table_status">Status</th>
+                                <th class="px-6 py-4 text-[10px] font-bold text-slate-500 uppercase tracking-widest text-center" data-i18n="table_risk">Risk</th>
+                                <th class="px-6 py-4 text-[10px] font-bold text-slate-500 uppercase tracking-widest text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="beneficiaryTable" class="text-sm divide-y divide-white/2"></tbody>
+                    </table>
+                </div>
+                <div class="p-6 border-t border-white/5 flex items-center justify-between bg-white/2">
+                    <p class="text-xs text-slate-500" id="paginationInfo"></p>
+                    <div class="flex gap-2" id="paginationButtons"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Modals -->
+    <div id="detailModal" class="modal-overlay">
+        <div class="modal-box max-w-4xl w-full p-8">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-xl font-bold" id="inspectorTitle">Details</h2>
+                <button onclick="closeModal('detailModal')" class="text-slate-500 hover:text-white"><span class="material-symbols-outlined">close</span></button>
+            </div>
+            <div id="detailModalBody" class="space-y-6"></div>
+            <div class="flex gap-4 mt-8">
+                <button id="inspectorApproveBtn" class="flex-1 bg-emerald-600 py-3 rounded-xl font-bold">APPROVE</button>
+                <button id="inspectorRejectBtn" class="flex-1 bg-red-600 py-3 rounded-xl font-bold">REJECT</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="rejectionModal" class="modal-overlay">
+        <div class="modal-box max-w-md w-full p-8">
+            <h3 class="text-xl font-bold mb-4" data-i18n="reject_modal_title">Reject Application</h3>
+            <textarea id="customRejectionReason" rows="4" class="w-full bg-slate-900 border border-white/10 rounded-xl p-4 text-slate-100 outline-none" placeholder="Enter reason..."></textarea>
+            <div class="flex gap-3 mt-6">
+                <button onclick="closeModal('rejectionModal')" class="flex-1 bg-white/5 py-3 rounded-xl font-bold">Cancel</button>
+                <button onclick="confirmRejection()" class="flex-1 bg-red-600 py-3 rounded-xl font-bold">Confirm Reject</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="scripts.js"></script>
+</body>
+</html>
